@@ -1,0 +1,26 @@
+# Pushing a tag such as v1.0.0 tests, builds and publishes the installer from this source.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        shell: pwsh
+        run: ./build.ps1 -Test
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME bin/ScreenTimeSetup.exe --title "Screen Time $env:GITHUB_REF_NAME" --notes "Download ScreenTimeSetup.exe and run it. The app is not code-signed, so Windows may warn you first."
